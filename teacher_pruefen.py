@@ -7,11 +7,8 @@ from torch.utils.data import DataLoader
 
 from src.daten import FlugzeugDataset, lade_klassen
 from src.modelle import lade_teacher
+from train import BATCH, ERGEBNISSE, GRAKA, WORKER
 
-GRAKA = "cuda"
-BATCH = 32
-WORKER = 4
-ERGEBNISSE = Path("ergebnisse")
 STATION1_VORHERSAGEN = Path("../station1-adaptation/ergebnisse/lora_r16_vorhersagen.csv")
 
 
@@ -24,12 +21,12 @@ def vorhersagen(teacher, split):
     with torch.no_grad():
         for bilder, klassen in loader:
             bilder = bilder.to(GRAKA)
-            # die GPU rechnet asynchron, ohne synchronize misst die Uhr nur den Aufruf
+            # GPU rechnet asynchron, ohne synchronize misst die Uhr nur Aufruf
             torch.cuda.synchronize()
             start = time.perf_counter()
             ausgabe = teacher(bilder)
             torch.cuda.synchronize()
-            if len(klassen) == BATCH:  # der kleinere letzte Batch würde den Mittelwert verfälschen
+            if len(klassen) == BATCH:  # kleinere letzte Batch würde den Mittelwert verfälschen
                 zeiten.append(time.perf_counter() - start)
             wahr += klassen.tolist()
             vorhergesagt += ausgabe.argmax(dim=1).cpu().tolist()
@@ -49,7 +46,7 @@ def main():
         richtig = tabelle["wahr"] == tabelle["vorhergesagt"]
         genauigkeit[split] = 100 * richtig.mean()
         print(f"{split}: {genauigkeit[split]:.2f} % ({richtig.sum()} von {len(tabelle)})")
-        alle_zeiten += zeiten[1:]  # im ersten Batch steckt das Aufwärmen der GPU
+        alle_zeiten += zeiten[1:]  # im ersten Batch Aufwärmen der GPU
 
     test = tabelle
     alt = pd.read_csv(STATION1_VORHERSAGEN)

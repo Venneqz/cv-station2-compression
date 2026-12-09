@@ -1,12 +1,9 @@
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import torch
 
 from src.daten import FlugzeugDataset
+from train import ERGEBNISSE, SEED
 
-SEED = 67
-ERGEBNISSE = Path("ergebnisse")
 BILDER = range(0, 3334, 556)  # 6 Trainingsbilder quer durch die Liste
 VARIANTEN = 3  # augmentierte Fassungen je Bild
 
