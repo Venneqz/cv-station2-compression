@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import timm
 import torch
 import torch.nn as nn
@@ -6,6 +8,8 @@ ANZAHL_KLASSEN = 100
 VIT = "vit_base_patch16_224"
 CNN = "resnet50"
 CNN_21K = "resnetv2_50x1_bit.goog_in21k"
+STUDENT = "vit_small_patch16_224.augreg_in21k_ft_in1k"
+TEACHER_DATEI = Path("../station1-adaptation/ergebnisse/lora_r16_bestes.pt")
 
 
 class LoraLinear(nn.Module):
@@ -64,7 +68,18 @@ def baue_modell(verfahren):
         return modell
     if verfahren == "cnn21k_ft":
         return lade_modell(CNN_21K)
+    if verfahren == "student":
+        return lade_modell(STUDENT)
     raise ValueError(f"unbekanntes Verfahren: {verfahren}")
+
+
+def lade_teacher():
+    teacher = baue_modell("lora_r16")
+    teacher.load_state_dict(torch.load(TEACHER_DATEI))
+    teacher.eval()  # schaltet den LoRA-Dropout ab
+    for parameter in teacher.parameters():
+        parameter.requires_grad = False
+    return teacher
 
 
 def zaehle_trainierbare(modell):
