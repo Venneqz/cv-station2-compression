@@ -1,0 +1,10 @@
+Lauf: ohne_kd_lr0.0001_ep5_aug0_seed67, trainierbare Parameter: 21,704,164
+Normierung: mean (0.5, 0.5, 0.5), std (0.5, 0.5, 0.5)
+Epoche 1: Train Loss 3.868 (Label 3.868, KD -) | Val Loss 2.757, richtig 32.3 % | 72 s, 2.21 GB *
+Epoche 2: Train Loss 1.742 (Label 1.742, KD -) | Val Loss 1.828, richtig 50.3 % | 48 s, 2.21 GB *
+Epoche 3: Train Loss 0.535 (Label 0.535, KD -) | Val Loss 1.562, richtig 58.5 % | 48 s, 2.21 GB *
+Epoche 4: Train Loss 0.099 (Label 0.099, KD -) | Val Loss 1.406, richtig 61.7 % | 48 s, 2.21 GB *
+Epoche 5: Train Loss 0.024 (Label 0.024, KD -) | Val Loss 1.363, richtig 63.4 % | 48 s, 2.21 GB *
+bestes Modell (Val-Genauigkeit): Epoche 5 (63.4 %)
+beste Epoche nach Val-Loss: Epoche 5 (1.363)
+Gesamtdauer: 4.4 min

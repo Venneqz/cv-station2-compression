@@ -1,0 +1,26 @@
+Teacher geladen, tau 1, alpha 0.5
+Lauf: kd_tau1_alpha0.5_lr0.0001_ep20_aug1_seed67, trainierbare Parameter: 21,704,164
+Normierung: mean (0.5, 0.5, 0.5), std (0.5, 0.5, 0.5)
+Epoche 1: Train Loss 3.525 (Label 3.764, KD 3.286) | Val Loss 2.712, richtig 33.7 % | 112 s, 2.71 GB *
+Epoche 2: Train Loss 1.708 (Label 1.890, KD 1.525) | Val Loss 1.770, richtig 53.0 % | 87 s, 2.71 GB *
+Epoche 3: Train Loss 0.914 (Label 1.019, KD 0.809) | Val Loss 1.419, richtig 60.3 % | 87 s, 2.71 GB *
+Epoche 4: Train Loss 0.567 (Label 0.612, KD 0.522) | Val Loss 1.377, richtig 61.1 % | 87 s, 2.71 GB *
+Epoche 5: Train Loss 0.391 (Label 0.387, KD 0.395) | Val Loss 1.160, richtig 67.2 % | 87 s, 2.71 GB *
+Epoche 6: Train Loss 0.312 (Label 0.277, KD 0.346) | Val Loss 1.141, richtig 67.6 % | 87 s, 2.71 GB *
+Epoche 7: Train Loss 0.258 (Label 0.201, KD 0.315) | Val Loss 1.067, richtig 70.2 % | 87 s, 2.71 GB *
+Epoche 8: Train Loss 0.236 (Label 0.165, KD 0.308) | Val Loss 1.069, richtig 69.4 % | 87 s, 2.71 GB
+Epoche 9: Train Loss 0.231 (Label 0.154, KD 0.307) | Val Loss 1.081, richtig 69.1 % | 87 s, 2.71 GB
+Epoche 10: Train Loss 0.233 (Label 0.162, KD 0.305) | Val Loss 1.095, richtig 68.3 % | 87 s, 2.71 GB
+Epoche 11: Train Loss 0.234 (Label 0.157, KD 0.312) | Val Loss 1.082, richtig 69.5 % | 87 s, 2.71 GB
+Epoche 12: Train Loss 0.218 (Label 0.138, KD 0.299) | Val Loss 1.076, richtig 69.7 % | 87 s, 2.71 GB
+Epoche 13: Train Loss 0.225 (Label 0.152, KD 0.298) | Val Loss 1.062, richtig 70.2 % | 87 s, 2.71 GB *
+Epoche 14: Train Loss 0.211 (Label 0.126, KD 0.296) | Val Loss 1.058, richtig 70.1 % | 87 s, 2.71 GB
+Epoche 15: Train Loss 0.216 (Label 0.130, KD 0.301) | Val Loss 1.075, richtig 70.2 % | 87 s, 2.71 GB
+Epoche 16: Train Loss 0.214 (Label 0.139, KD 0.288) | Val Loss 1.067, richtig 69.7 % | 87 s, 2.71 GB
+Epoche 17: Train Loss 0.217 (Label 0.135, KD 0.299) | Val Loss 1.080, richtig 68.9 % | 87 s, 2.71 GB
+Epoche 18: Train Loss 0.209 (Label 0.127, KD 0.291) | Val Loss 1.027, richtig 70.3 % | 88 s, 2.71 GB *
+Epoche 19: Train Loss 0.201 (Label 0.124, KD 0.278) | Val Loss 1.055, richtig 69.9 % | 87 s, 2.71 GB
+Epoche 20: Train Loss 0.207 (Label 0.130, KD 0.284) | Val Loss 1.089, richtig 68.9 % | 87 s, 2.71 GB
+bestes Modell (Val-Genauigkeit): Epoche 18 (70.3 %)
+beste Epoche nach Val-Loss: Epoche 18 (1.027)
+Gesamtdauer: 29.5 min

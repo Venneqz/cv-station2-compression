@@ -4,10 +4,11 @@ import time
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from src.daten import FlugzeugDataset
-from src.modelle import baue_modell, zaehle_trainierbare
+from src.modelle import baue_modell, lade_teacher, zaehle_trainierbare
 
 GRAKA = "cuda"
 BATCH = 32
@@ -16,8 +17,19 @@ SEED = 67
 ERGEBNISSE = Path("ergebnisse")
 
 
-def main(verfahren, lernrate, epochen, augmentierung, seed):
-    name = f"{verfahren}_lr{lernrate:g}_ep{epochen}_aug{int(augmentierung)}_seed{seed}"
+def kd_loss(student_ausgabe, teacher_ausgabe, klassen, tau, alpha):
+    label = F.cross_entropy(student_ausgabe, klassen)
+    # kl_div(Student, Teacher): erst die Log-Wahrscheinlichkeiten des Student, dann das Ziel.
+    # batchmean teilt durch die Batchgröße, "mean" würde zusätzlich durch die 100 Klassen teilen
+    kd = F.kl_div(F.log_softmax(student_ausgabe / tau, dim=1),
+                  F.log_softmax(teacher_ausgabe / tau, dim=1),
+                  reduction="batchmean", log_target=True)
+    return alpha * label + (1 - alpha) * kd, label, kd
+
+
+def main(verfahren, lernrate, epochen, augmentierung, seed, tau=None, alpha=None):
+    kd_name = f"_tau{tau:g}_alpha{alpha:g}" if verfahren == "kd" else ""
+    name = f"{verfahren}{kd_name}_lr{lernrate:g}_ep{epochen}_aug{int(augmentierung)}_seed{seed}"
     modell_datei = ERGEBNISSE / f"{name}_bestes.pt"
     (ERGEBNISSE / "logs").mkdir(parents=True, exist_ok=True)
     # selbst in UTF-8 schreiben, Tee-Object der Windows PowerShell erzeugt UTF-16
@@ -30,6 +42,12 @@ def main(verfahren, lernrate, epochen, augmentierung, seed):
     def melde(text):
         print(text)
         log.write(text + "\n")
+
+    teacher = None
+    if verfahren == "kd":
+        # vor dem Seed laden: der Bau des Teachers verbraucht Zufallszahlen (Kopf, LoRA)
+        teacher = lade_teacher().to(GRAKA)
+        melde(f"Teacher geladen, tau {tau:g}, alpha {alpha:g}")
 
     torch.manual_seed(seed)  # steuert neuen Kopf, Batch-Reihenfolge und Augmentierung
     modell = baue_modell("student")
@@ -58,19 +76,28 @@ def main(verfahren, lernrate, epochen, augmentierung, seed):
         start = time.time()
         torch.cuda.reset_peak_memory_stats()
 
-        modell.train()
+        modell.train()  # nur der Student, der Teacher bleibt im eval-Modus
+        train_loss = 0
         train_label = 0
+        train_kd = 0
         for bilder, klassen in train_loader:
             bilder = bilder.to(GRAKA)
             klassen = klassen.to(GRAKA)
 
             optimierer.zero_grad()
             ausgabe = modell(bilder)
-            loss = loss_funktion(ausgabe, klassen)  #hier kommt der KD-Teil dazu
+            if teacher is None:
+                loss = label = loss_funktion(ausgabe, klassen)
+            else:
+                with torch.no_grad():
+                    teacher_ausgabe = teacher(bilder)  # derselbe augmentierte Batch
+                loss, label, kd = kd_loss(ausgabe, teacher_ausgabe, klassen, tau, alpha)
+                train_kd += kd.item() * len(klassen)
             loss.backward()
             optimierer.step()
 
-            train_label += loss.item() * len(klassen)
+            train_loss += loss.item() * len(klassen)
+            train_label += label.item() * len(klassen)
 
         modell.eval()
         val_loss = 0
@@ -84,7 +111,9 @@ def main(verfahren, lernrate, epochen, augmentierung, seed):
                 val_loss += loss_funktion(ausgabe, klassen).item() * len(klassen)
                 val_richtig += (ausgabe.argmax(dim=1) == klassen).sum().item()
 
+        train_loss = train_loss / len(train_daten)
         train_label = train_label / len(train_daten)
+        train_kd = train_kd / len(train_daten)
         val_loss = val_loss / len(val_daten)
         val_genauigkeit = 100 * val_richtig / len(val_daten)
         dauer = time.time() - start
@@ -100,13 +129,15 @@ def main(verfahren, lernrate, epochen, augmentierung, seed):
             bester_val_loss = val_loss
             beste_epoche_loss = epoche
 
+        # ohne KD bleibt die KD-Spalte leer
+        kd_text = f"{train_kd:.3f}" if teacher else "-"
+        kd_wert = round(train_kd, 4) if teacher else ""
         melde(
-            f"Epoche {epoche}: Train Loss {train_label:.3f} (Label {train_label:.3f}, KD -) | "
+            f"Epoche {epoche}: Train Loss {train_loss:.3f} (Label {train_label:.3f}, KD {kd_text}) | "
             f"Val Loss {val_loss:.3f}, richtig {val_genauigkeit:.1f} % | "
             f"{dauer:.0f} s, {speicher:.2f} GB{gespeichert}"
         )
-        # ohne KD ist der Train-Loss nur der Label-Teil, die KD-Spalte bleibt leer
-        schreiber.writerow([epoche, round(train_label, 4), round(train_label, 4), "",
+        schreiber.writerow([epoche, round(train_loss, 4), round(train_label, 4), kd_wert,
                             round(val_loss, 4), round(val_genauigkeit, 2), round(dauer), round(speicher, 2)])
 
     melde(f"bestes Modell (Val-Genauigkeit): Epoche {beste_epoche} ({beste_genauigkeit:.1f} %)")
@@ -118,6 +149,13 @@ def main(verfahren, lernrate, epochen, augmentierung, seed):
 
 # Pflicht bei num_workers > 0 unter Windows: die Helfer importieren diese Datei neu
 if __name__ == "__main__":
-    # python train.py <verfahren> <lernrate> <epochen> <mit/ohne Augmentierung> [seed]
-    seed = int(sys.argv[5]) if len(sys.argv) > 5 else SEED
-    main(sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "mit", seed)
+    # python train.py ohne_kd <lernrate> <epochen> <mit/ohne Augmentierung> [seed]
+    # python train.py kd <lernrate> <epochen> <mit/ohne Augmentierung> <tau> <alpha> [seed]
+    verfahren = sys.argv[1]
+    tau = alpha = None
+    rest = sys.argv[5:]
+    if verfahren == "kd":
+        tau, alpha = float(rest[0]), float(rest[1])
+        rest = rest[2:]
+    seed = int(rest[0]) if rest else SEED
+    main(verfahren, float(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "mit", seed, tau, alpha)

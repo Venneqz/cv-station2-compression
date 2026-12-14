@@ -1,0 +1,4 @@
+bilder,genauigkeit_prozent,sicherheit_tau1,sicherheit_tau4
+"train, Augmentierung ohne",100.0,0.99,0.208
+"train, Augmentierung mit",95.11,0.872,0.157
+"val, Augmentierung ohne",64.63,0.699,0.121
