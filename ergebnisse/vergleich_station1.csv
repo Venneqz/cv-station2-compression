@@ -1,0 +1,11 @@
+modell,station,parameter,trainierbare_parameter,test_prozent,test_std,macro_f1_prozent,macro_f1_std,augmentierung,seeds,abstand_zum_teacher_pp
+ViT-LP,1,85875556,76900,50.83,,50.74,,nein,1,-13.5
+CNN-LP 1k,1,23712932,204900,42.84,,42.13,,nein,1,-21.49
+CNN-21k-LP,1,23705252,204900,48.06,,48.13,,nein,1,-16.27
+LoRA r16 (Teacher),1,85875556,961636,64.33,,64.28,,nein,1,0.0
+CNN-FT 1k,1,23712932,23712932,64.66,,64.47,,nein,1,0.33
+CNN-21k-FT,1,23705252,23705252,67.24,,66.9,,nein,1,2.91
+Student ohne KD,2,21704164,21704164,63.76,,63.49,,nein,1,-0.57
+Student ohne KD,2,21704164,21704164,71.4,1.5,71.08,1.66,ja,3,7.07
+"Student KD τ 4 α 0,5",2,21704164,21704164,74.25,0.25,74.23,0.21,ja,3,9.92
+"Student KD τ 8 α 0,1",2,21704164,21704164,74.26,0.53,74.19,0.57,ja,3,9.93

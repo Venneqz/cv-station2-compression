@@ -70,12 +70,15 @@ def baue_modell(verfahren):
         return lade_modell(CNN_21K)
     if verfahren == "student":
         return lade_modell(STUDENT)
+    if verfahren == "teacher_voll":
+        return lade_modell(VIT)  # gleiche Startgewichte wie Station 1 (augreg2_in21k_ft_in1k), alles trainierbar
     raise ValueError(f"unbekanntes Verfahren: {verfahren}")
 
 
-def lade_teacher():
-    teacher = baue_modell("lora_r16")
-    teacher.load_state_dict(torch.load(TEACHER_DATEI))
+def lade_teacher(datei=None):
+    # ohne Datei: LoRA-Teacher aus Station 1; mit Datei: ein mit train.py teacher_voll trainierter ViT-B
+    teacher = baue_modell("lora_r16") if datei is None else baue_modell("teacher_voll")
+    teacher.load_state_dict(torch.load(datei or TEACHER_DATEI))
     teacher.eval()  # schaltet den LoRA-Dropout ab
     for parameter in teacher.parameters():
         parameter.requires_grad = False

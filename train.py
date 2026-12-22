@@ -27,8 +27,10 @@ def kd_loss(student_ausgabe, teacher_ausgabe, klassen, tau, alpha):
     return alpha * label + (1 - alpha) * kd, label, kd
 
 
-def main(verfahren, lernrate, epochen, augmentierung, seed, tau=None, alpha=None):
+def main(verfahren, lernrate, epochen, augmentierung, seed, tau=None, alpha=None, teacher_datei=None):
     kd_name = f"_tau{tau:g}_alpha{alpha:g}" if verfahren == "kd" else ""
+    if teacher_datei:  # anderer Teacher als Station 1: steht im Namen, damit nichts überschrieben wird
+        kd_name += "_teacher-" + Path(teacher_datei).stem.removesuffix("_bestes")
     name = f"{verfahren}{kd_name}_lr{lernrate:g}_ep{epochen}_aug{int(augmentierung)}_seed{seed}"
     modell_datei = ERGEBNISSE / f"{name}_bestes.pt"
     (ERGEBNISSE / "logs").mkdir(parents=True, exist_ok=True)
@@ -46,11 +48,12 @@ def main(verfahren, lernrate, epochen, augmentierung, seed, tau=None, alpha=None
     teacher = None
     if verfahren == "kd":
         # vor dem Seed laden: der Bau des Teachers verbraucht Zufallszahlen (Kopf, LoRA)
-        teacher = lade_teacher().to(GRAKA)
-        melde(f"Teacher geladen, tau {tau:g}, alpha {alpha:g}")
+        teacher = lade_teacher(teacher_datei).to(GRAKA)
+        melde(f"Teacher geladen ({teacher_datei or 'Station 1'}), tau {tau:g}, alpha {alpha:g}")
 
     torch.manual_seed(seed)  # steuert neuen Kopf, Batch-Reihenfolge und Augmentierung
-    modell = baue_modell("student")
+    # teacher_voll trainiert den ViT-B selbst, alle anderen Verfahren den Student
+    modell = baue_modell("teacher_voll" if verfahren == "teacher_voll" else "student")
     mean = modell.pretrained_cfg["mean"]
     std = modell.pretrained_cfg["std"]
     melde(f"Lauf: {name}, trainierbare Parameter: {zaehle_trainierbare(modell):,}")
@@ -149,8 +152,8 @@ def main(verfahren, lernrate, epochen, augmentierung, seed, tau=None, alpha=None
 
 # Pflicht bei num_workers > 0 unter Windows: die Helfer importieren diese Datei neu
 if __name__ == "__main__":
-    # python train.py ohne_kd <lernrate> <epochen> <mit/ohne Augmentierung> [seed]
-    # python train.py kd <lernrate> <epochen> <mit/ohne Augmentierung> <tau> <alpha> [seed]
+    # python train.py ohne_kd|teacher_voll <lernrate> <epochen> <mit/ohne Augmentierung> [seed]
+    # python train.py kd <lernrate> <epochen> <mit/ohne Augmentierung> <tau> <alpha> [seed] [teacher-datei]
     verfahren = sys.argv[1]
     tau = alpha = None
     rest = sys.argv[5:]
@@ -158,4 +161,5 @@ if __name__ == "__main__":
         tau, alpha = float(rest[0]), float(rest[1])
         rest = rest[2:]
     seed = int(rest[0]) if rest else SEED
-    main(verfahren, float(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "mit", seed, tau, alpha)
+    teacher_datei = rest[1] if len(rest) > 1 else None
+    main(verfahren, float(sys.argv[2]), int(sys.argv[3]), sys.argv[4] == "mit", seed, tau, alpha, teacher_datei)

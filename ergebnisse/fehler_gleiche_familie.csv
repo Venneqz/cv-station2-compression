@@ -1,0 +1,8 @@
+variante,seed,fehler,fehler_gleiche_familie_prozent,fehler_wie_teacher,wie_teacher_gleiche_familie_prozent
+teacher,,1189,28.01,1189,28.01
+ohne_kd,67,902,28.82,192,44.79
+ohne_kd,68,956,31.28,215,39.53
+ohne_kd,69,1002,29.04,223,40.81
+kd_tau4_alpha0.5,67,854,32.55,229,39.3
+kd_tau4_alpha0.5,68,868,30.99,239,38.91
+kd_tau4_alpha0.5,69,853,30.01,261,41.76

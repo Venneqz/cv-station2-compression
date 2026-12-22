@@ -1,0 +1,9 @@
+split,variante,genauigkeit_prozent_mittel,genauigkeit_prozent_std,macro_f1_prozent_mittel,macro_f1_prozent_std,gleich_wie_teacher_prozent_mittel,gleich_wie_teacher_prozent_std,gleich_bei_teacher_richtig_prozent_mittel,gleich_bei_teacher_richtig_prozent_std,gleich_bei_teacher_falsch_prozent_mittel,gleich_bei_teacher_falsch_prozent_std
+val,teacher,64.63,,64.45,,100.0,,100.0,,100.0,
+test,teacher,64.33,,64.28,,100.0,,100.0,,100.0,
+val,ohne_kd,71.41,0.55,71.06,0.89,63.38,0.98,87.23,1.09,19.79,0.77
+test,ohne_kd,71.4,1.5,71.08,1.66,62.15,0.71,86.81,1.86,17.66,1.35
+val,kd_tau4_alpha0.5,74.45,0.48,74.45,0.51,66.66,0.72,90.74,0.54,22.65,1.11
+test,kd_tau4_alpha0.5,74.25,0.25,74.23,0.21,65.38,1.0,90.3,0.81,20.44,1.38
+val,kd_tau8_alpha0.1,74.25,0.12,74.17,0.14,66.68,0.81,90.73,0.45,22.73,1.75
+test,kd_tau8_alpha0.1,74.26,0.53,74.19,0.57,65.63,0.23,90.53,0.28,20.72,0.46

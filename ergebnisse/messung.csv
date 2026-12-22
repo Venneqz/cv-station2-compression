@@ -1,0 +1,3 @@
+modell,parameter,groesse_mb,gflops,bilder_pro_sekunde,latenz_ms_batch1,gmacs
+teacher,85875556,343.5,35.13,88.4,12.57,17.57
+student,21704164,86.8,9.2,281.3,4.01,4.6
