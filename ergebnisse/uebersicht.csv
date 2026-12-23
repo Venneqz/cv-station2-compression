@@ -7,7 +7,8 @@ kd_tau4_alpha0.1_lr0.0001_ep20_aug1_seed67,4,0.1,72.67,0.9696,16,9,0.075,0.0687,
 kd_tau4_alpha0.5_lr0.0001_ep20_aug1_seed67,4,0.5,74.77,0.9013,20,20,0.1097,0.0627,20
 kd_tau4_alpha0.5_lr0.0001_ep20_aug1_seed68,4,0.5,73.9,0.9303,16,16,0.1174,0.0598,20
 kd_tau4_alpha0.5_lr0.0001_ep20_aug1_seed69,4,0.5,74.68,0.8939,15,15,0.1204,0.0646,20
-kd_tau4_alpha0.5_teacher-teacher_voll_lr3e-05_ep20_aug1_seed67_lr0.0001_ep20_aug1_seed67,4,0.5,73.96,0.948,12,12,0.0801,0.0646,20
+kd_tau4_alpha0.5_teacher-teacher_voll_lr3e-05_ep20_aug1_seed67_lr0.0001_ep20_aug1_seed67,4,0.5,74.02,0.9851,14,9,0.0965,0.1226,20
+kd_tau4_alpha0.5_teacher-teacher_voll_lr3e-05_ep20abbruch_aug1_seed67_lr0.0001_ep20_aug1_seed67,4,0.5,73.96,0.948,12,12,0.0801,0.0646,20
 kd_tau4_alpha0.9_lr0.0001_ep20_aug1_seed67,4,0.9,71.59,1.0571,17,18,0.2268,0.0559,20
 kd_tau8_alpha0.1_lr0.0001_ep20_aug1_seed67,8,0.1,74.38,0.8927,12,12,0.0278,0.0223,20
 kd_tau8_alpha0.1_lr0.0001_ep20_aug1_seed68,8,0.1,74.14,0.9109,14,14,0.0266,0.0214,20
@@ -23,5 +24,6 @@ ohne_kd_lr1e-05_ep5_aug0_seed67,,,30.9,3.0063,5,5,,1.9434,5
 ohne_kd_lr3e-05_ep5_aug0_seed67,,,48.0,2.1224,5,5,,0.2639,5
 teacher_voll_lr0.0001_ep5_aug1_seed67,,,63.52,1.3696,4,4,,0.2794,5
 teacher_voll_lr1e-05_ep5_aug1_seed67,,,60.88,1.3809,5,5,,0.4807,5
-teacher_voll_lr3e-05_ep20_aug1_seed67,,,56.02,1.5533,2,2,,1.5734,2
+teacher_voll_lr3e-05_ep20_aug1_seed67,,,72.37,1.0756,20,8,,0.0043,20
+teacher_voll_lr3e-05_ep20abbruch_aug1_seed67,,,56.02,1.5533,2,2,,1.5734,2
 teacher_voll_lr3e-05_ep5_aug1_seed67,,,68.65,1.1748,5,5,,0.136,5
