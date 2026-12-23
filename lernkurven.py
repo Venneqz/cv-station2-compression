@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 import pandas as pd
 
 from train import ERGEBNISSE
@@ -10,7 +11,10 @@ VARIANTEN = [
     ("kd_tau4_alpha0.5", "KD, τ = 4, α = 0,5", "#f47230", "--"),
     ("kd_tau8_alpha0.1", "KD, τ = 8, α = 0,1", "#00b894", ":"),
 ]
-SPALTEN = [("val_genauigkeit_prozent", "Val-Genauigkeit (%)"), ("val_loss", "Val-Loss")]
+SPALTEN = [
+    ("val_genauigkeit_prozent", "Validierungsgenauigkeit (%)"),
+    ("val_loss", "Validierungsverlust (Kreuzentropie)"),
+]
 TEXT = "#666666"
 
 
@@ -34,6 +38,7 @@ def main():
         feld.set_axisbelow(True)
         feld.spines[["top", "right"]].set_visible(False)
     felder[0].legend(frameon=False)
+    felder[1].yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:.2f}".replace(".", ",")))
     fig.tight_layout()
     fig.savefig(ERGEBNISSE / "lernkurven_kd.pdf")
 

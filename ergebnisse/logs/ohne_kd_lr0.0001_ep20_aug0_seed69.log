@@ -1,0 +1,25 @@
+Lauf: ohne_kd_lr0.0001_ep20_aug0_seed69, trainierbare Parameter: 21,704,164
+Normierung: mean (0.5, 0.5, 0.5), std (0.5, 0.5, 0.5)
+Epoche 1: Train Loss 3.803 (Label 3.803, KD -) | Val Loss 2.823, richtig 28.4 % | 65 s, 2.21 GB *
+Epoche 2: Train Loss 1.707 (Label 1.707, KD -) | Val Loss 1.850, richtig 51.7 % | 50 s, 2.21 GB *
+Epoche 3: Train Loss 0.556 (Label 0.556, KD -) | Val Loss 1.555, richtig 57.5 % | 50 s, 2.21 GB *
+Epoche 4: Train Loss 0.100 (Label 0.100, KD -) | Val Loss 1.403, richtig 62.9 % | 50 s, 2.21 GB *
+Epoche 5: Train Loss 0.023 (Label 0.023, KD -) | Val Loss 1.364, richtig 63.2 % | 51 s, 2.21 GB *
+Epoche 6: Train Loss 0.013 (Label 0.013, KD -) | Val Loss 1.358, richtig 63.5 % | 51 s, 2.21 GB *
+Epoche 7: Train Loss 0.010 (Label 0.010, KD -) | Val Loss 1.359, richtig 63.6 % | 50 s, 2.21 GB *
+Epoche 8: Train Loss 0.007 (Label 0.007, KD -) | Val Loss 1.358, richtig 63.5 % | 50 s, 2.21 GB
+Epoche 9: Train Loss 0.006 (Label 0.006, KD -) | Val Loss 1.360, richtig 63.2 % | 49 s, 2.21 GB
+Epoche 10: Train Loss 0.005 (Label 0.005, KD -) | Val Loss 1.360, richtig 63.5 % | 54 s, 2.21 GB
+Epoche 11: Train Loss 0.004 (Label 0.004, KD -) | Val Loss 1.361, richtig 63.4 % | 53 s, 2.21 GB
+Epoche 12: Train Loss 0.004 (Label 0.004, KD -) | Val Loss 1.362, richtig 63.3 % | 50 s, 2.21 GB
+Epoche 13: Train Loss 0.003 (Label 0.003, KD -) | Val Loss 1.363, richtig 63.3 % | 48 s, 2.21 GB
+Epoche 14: Train Loss 0.003 (Label 0.003, KD -) | Val Loss 1.364, richtig 63.4 % | 48 s, 2.21 GB
+Epoche 15: Train Loss 0.002 (Label 0.002, KD -) | Val Loss 1.366, richtig 63.2 % | 48 s, 2.21 GB
+Epoche 16: Train Loss 0.002 (Label 0.002, KD -) | Val Loss 1.368, richtig 63.2 % | 49 s, 2.21 GB
+Epoche 17: Train Loss 0.002 (Label 0.002, KD -) | Val Loss 1.370, richtig 63.4 % | 48 s, 2.21 GB
+Epoche 18: Train Loss 0.002 (Label 0.002, KD -) | Val Loss 1.372, richtig 63.1 % | 48 s, 2.21 GB
+Epoche 19: Train Loss 0.001 (Label 0.001, KD -) | Val Loss 1.374, richtig 63.2 % | 48 s, 2.21 GB
+Epoche 20: Train Loss 0.001 (Label 0.001, KD -) | Val Loss 1.375, richtig 63.3 % | 48 s, 2.21 GB
+bestes Modell (Val-Genauigkeit): Epoche 7 (63.6 %)
+beste Epoche nach Val-Loss: Epoche 8 (1.358)
+Gesamtdauer: 16.8 min

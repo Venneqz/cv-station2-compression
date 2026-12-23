@@ -8,7 +8,8 @@ from src.modelle import baue_modell
 from train import ERGEBNISSE, GRAKA
 
 STATION1 = Path("../station1-adaptation/ergebnisse/ergebnisse.csv")
-OHNE_AUG = "ohne_kd_lr0.0001_ep20_aug0_seed67"
+OHNE_AUG = "ohne_kd_lr0.0001_ep20_aug0"
+SEEDS = (67, 68, 69)
 # Station-1-Verfahren für die Tabelle, in dieser Reihenfolge
 NAMEN = {"lp": "ViT-LP", "cnn_lp": "CNN-LP 1k", "cnn21k_lp": "CNN-21k-LP",
          "lora_r16": "LoRA r16 (Teacher)", "cnn_ft": "CNN-FT 1k", "cnn21k_ft": "CNN-21k-FT"}
@@ -17,15 +18,35 @@ VARIANTEN = {"ohne_kd": "Student ohne KD", "kd_tau4_alpha0.5": "Student KD τ 4 
 
 
 def teste_ohne_augmentierung():
-    # einmaliger Test des Laufs ohne Augmentierung aus Schritt 6, damit wird nichts mehr ausgewählt
-    modell = baue_modell("student")
-    modell.load_state_dict(torch.load(ERGEBNISSE / f"{OHNE_AUG}_bestes.pt"))
-    modell = modell.to(GRAKA)
-    modell.eval()
-    tabelle = vorhersagen(modell, "test")
-    tabelle.to_csv(ERGEBNISSE / f"{OHNE_AUG}_test_vorhersagen.csv", index=False)
+    # fester Test der drei Läufe ohne Augmentierung aus Schritt 6, damit wird nichts mehr ausgewählt
     teacher = pd.read_csv(ERGEBNISSE / "teacher_test_vorhersagen.csv")
-    return kennzahlen(tabelle, teacher), sum(p.numel() for p in modell.parameters())
+    laeufe = []
+    student_parameter = None
+    for seed in SEEDS:
+        name = f"{OHNE_AUG}_seed{seed}"
+        datei = ERGEBNISSE / f"{name}_bestes.pt"
+        if not datei.exists():
+            raise FileNotFoundError(f"Checkpoint fehlt: {datei}")
+        modell = baue_modell("student")
+        modell.load_state_dict(torch.load(datei))
+        modell = modell.to(GRAKA)
+        modell.eval()
+        tabelle = vorhersagen(modell, "test")
+        tabelle.to_csv(ERGEBNISSE / f"{name}_test_vorhersagen.csv", index=False)
+        werte = kennzahlen(tabelle, teacher)
+        laeufe.append({"seed": seed,
+                       "genauigkeit_prozent": werte["genauigkeit_prozent"],
+                       "macro_f1_prozent": werte["macro_f1_prozent"]})
+        parameter = sum(p.numel() for p in modell.parameters())
+        if student_parameter is None:
+            student_parameter = parameter
+        elif student_parameter != parameter:
+            raise ValueError("Parameterzahl unterscheidet sich zwischen den Seeds")
+        del modell
+
+    messungen = pd.DataFrame(laeufe).set_index("seed")
+    # Stichproben-Standardabweichung (n - 1), wie bei den übrigen Varianten
+    return messungen.mean(), messungen.std(ddof=1), student_parameter
 
 
 def main():
@@ -47,12 +68,12 @@ def main():
                        "macro_f1_prozent": zeile["macro_f1_prozent"], "macro_f1_std": None,
                        "augmentierung": "nein", "seeds": 1})
 
-    werte, student_parameter = teste_ohne_augmentierung()
+    mittel, std, student_parameter = teste_ohne_augmentierung()
     zeilen.append({"modell": "Student ohne KD", "station": 2, "parameter": student_parameter,
                    "trainierbare_parameter": student_parameter,
-                   "test_prozent": werte["genauigkeit_prozent"], "test_std": None,
-                   "macro_f1_prozent": werte["macro_f1_prozent"], "macro_f1_std": None,
-                   "augmentierung": "nein", "seeds": 1})
+                   "test_prozent": mittel["genauigkeit_prozent"], "test_std": std["genauigkeit_prozent"],
+                   "macro_f1_prozent": mittel["macro_f1_prozent"], "macro_f1_std": std["macro_f1_prozent"],
+                   "augmentierung": "nein", "seeds": len(SEEDS)})
 
     je_variante = pd.read_csv(ERGEBNISSE / "auswertung_je_variante.csv")
     test = je_variante[je_variante["split"] == "test"].set_index("variante")
