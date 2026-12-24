@@ -41,7 +41,7 @@ Forschungsfrage: Wie stark lässt sich ein ViT mit Knowledge Distillation verkle
 | `ohne_kd` (`aug1`) | Student ohne KD (mit Augmentierung) |
 | `kd_tau4_alpha0.5` | Student mit KD (τ = 4, α = 0,5) |
 | `kd_tau8_alpha0.1` | Student mit KD (τ = 8, α = 0,1) |
-| `kd_tau*_alpha*` (Seed 67) | KD-Raster (Abschnitt 4.2, Anhang Tabelle 7) |
+| `kd_tau*_alpha*` (Seed 67) | KD-Raster (Abschnitt 4.2, Anhang Tabelle 6) |
 | `teacher_voll` | Ergänzung: Voll feinjustierter Teacher (Abschnitt 4.5) |
 
 **Abgabeformat:**
